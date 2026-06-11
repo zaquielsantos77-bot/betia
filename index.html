@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetIA — Análise de Apostas com Inteligência Artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00E676;
+  --green-dark: #00C853;
+  --green-dim: rgba(0,230,118,0.12);
+  --gold: #FFB300;
+  --gold-dim: rgba(255,179,0,0.12);
+  --blue: #2979FF;
+  --blue-dim: rgba(41,121,255,0.12);
+  --red: #FF5252;
+  --red-dim: rgba(255,82,82,0.12);
+  --bg: #080C10;
+  --bg2: #0D1117;
+  --surface: #111820;
+  --surface2: #18222E;
+  --surface3: #1E2A38;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #E8F0F8;
+  --text2: #8BA0B8;
+  --text3: #4A6070;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ═══ LANDING ═══ */
+#landing{display:block;}
+.land-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 32px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:rgba(8,12,16,0.92);backdrop-filter:blur(12px);z-index:50;
+}
+.land-logo{font-size:20px;font-weight:800;color:var(--green);}
+.land-logo span{color:var(--text);}
+.nav-btns{display:flex;gap:10px;}
+.btn-outline{padding:9px 20px;border:1px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.btn-green{padding:9px 20px;border:none;border-radius:var(--radius);background:var(--green);color:#080C10;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-green:hover{background:var(--green-dark);transform:translateY(-1px);}
+
+.hero{text-align:center;padding:80px 24px 60px;max-width:720px;margin:0 auto;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green-dim);color:var(--green);
+  border:1px solid rgba(0,230,118,0.25);
+  border-radius:100px;padding:6px 16px;font-size:13px;font-weight:600;margin-bottom:28px;
+}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-size:clamp(32px,6vw,58px);font-weight:900;line-height:1.1;margin-bottom:20px;letter-spacing:-0.02em;}
+.hero h1 em{font-style:normal;color:var(--green);}
+.hero p{font-size:18px;color:var(--text2);line-height:1.7;margin-bottom:36px;max-width:540px;margin-left:auto;margin-right:auto;}
+.btn-hero{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 36px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#080C10;font-size:17px;font-weight:800;cursor:pointer;transition:all .2s;
+}
+.btn-hero:hover{background:var(--green-dark);transform:translateY(-2px);box-shadow:0 10px 40px rgba(0,230,118,0.35);}
+.hero-sub{margin-top:16px;font-size:13px;color:var(--text3);}
+
+/* Feature cards */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:960px;margin:0 auto 80px;padding:0 24px;}
+.feat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;}
+.feat-icon{font-size:28px;margin-bottom:12px;}
+.feat-card h3{font-size:15px;font-weight:700;margin-bottom:6px;}
+.feat-card p{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* Pricing */
+.pricing{max-width:860px;margin:0 auto 80px;padding:0 24px;}
+.pricing h2{font-size:28px;font-weight:800;text-align:center;margin-bottom:8px;}
+.pricing .sub{text-align:center;color:var(--text2);font-size:15px;margin-bottom:36px;}
+.plans-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px;}
+.plan.pro{border-color:rgba(0,230,118,0.35);position:relative;}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--green);color:#080C10;padding:4px 16px;border-radius:100px;font-size:12px;font-weight:700;white-space:nowrap;}
+.plan-name{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:8px;}
+.plan-price{font-size:36px;font-weight:900;margin-bottom:4px;}
+.plan-price span{font-size:15px;font-weight:400;color:var(--text2);}
+.plan-desc{font-size:13px;color:var(--text2);margin-bottom:20px;}
+.plan-items{list-style:none;margin-bottom:24px;}
+.plan-items li{font-size:14px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.plan-items li:last-child{border:none;}
+.plan-items li .ok{color:var(--green);}
+.plan-items li .no{color:var(--text3);}
+.btn-plan{width:100%;padding:13px;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-plan.free{background:var(--surface2);color:var(--text);border:1px solid var(--border2);}
+.btn-plan.free:hover{background:var(--surface3);}
+.btn-plan.pro-btn{background:var(--green);color:#080C10;}
+.btn-plan.pro-btn:hover{background:var(--green-dark);transform:translateY(-1px);}
+
+@media(max-width:600px){.plans-grid{grid-template-columns:1fr;}.land-nav{padding:16px;}.hero{padding:48px 20px 40px;}}
+
+/* ═══ AUTH ═══ */
+#authScreen{display:none;min-height:100vh;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,rgba(0,230,118,0.06) 0%,transparent 60%);padding:20px;}
+.auth-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:40px;width:100%;max-width:420px;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo .icon{font-size:44px;display:block;margin-bottom:8px;}
+.auth-logo h2{font-size:22px;font-weight:800;color:var(--green);}
+.auth-logo p{color:var(--text2);font-size:13px;margin-top:3px;}
+.form-group{margin-bottom:15px;}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.form-group input,.form-group select{
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 15px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--green);}
+.btn-auth{width:100%;padding:14px;border:none;border-radius:var(--radius);background:var(--green);color:#080C10;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;margin-top:4px;}
+.btn-auth:hover{background:var(--green-dark);transform:translateY(-1px);}
+.auth-switch{text-align:center;margin-top:20px;font-size:13px;color:var(--text2);}
+.auth-switch a{color:var(--green);cursor:pointer;font-weight:600;}
+.auth-err{background:var(--red-dim);border:1px solid rgba(255,82,82,.25);color:var(--red);border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-bottom:12px;display:none;}
+
+/* ═══ APP ═══ */
+#app{display:none;min-height:100vh;}
+.app-header{
+  height:60px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  position:sticky;top:0;z-index:40;
+}
+.app-logo{font-size:17px;font-weight:800;color:var(--green);}
+.app-logo span{color:var(--text);}
+.header-right{display:flex;align-items:center;gap:12px;}
+.plan-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:100px;font-size:12px;font-weight:700;
+}
+.plan-pill.free{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.plan-pill.pro{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,.25);}
+.hdr-user{font-size:13px;color:var(--text2);}
+.hdr-user b{color:var(--text);}
+.btn-hdr{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 13px;border-radius:9px;font-size:12px;cursor:pointer;transition:all .2s;}
+.btn-hdr:hover{color:var(--red);border-color:rgba(255,82,82,.3);}
+
+.app-main{max-width:900px;margin:0 auto;padding:28px 20px;}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:24px;overflow-x:auto;}
+.tab{padding:9px 18px;border-radius:9px;border:none;background:transparent;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab.active{background:var(--surface2);color:var(--green);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ─── ABA ANALISAR ─── */
+.analy-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:20px;}
+.form-title{font-size:15px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+
+.matchup{display:grid;grid-template-columns:1fr 44px 1fr;gap:10px;align-items:end;margin-bottom:16px;}
+.matchup .vs{text-align:center;font-size:13px;font-weight:700;color:var(--text2);padding-bottom:12px;}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+
+.odds-label{font-size:12px;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+.limit-bar{
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;
+}
+.limit-bar .used{color:var(--text2);}
+.limit-bar .count{font-weight:700;color:var(--gold);}
+.limit-bar a{color:var(--green);cursor:pointer;font-weight:600;}
+
+.btn-analyze{
+  width:100%;padding:15px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#080C10;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;
+}
+.btn-analyze:hover{background:var(--green-dark);transform:translateY(-1px);box-shadow:0 8px 32px rgba(0,230,118,.3);}
+.btn-analyze:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* Loading */
+.loading-box{text-align:center;padding:48px 20px;display:none;}
+.loading-box .spinner{font-size:40px;animation:spin 1.2s linear infinite;display:block;margin-bottom:12px;}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.loading-box p{color:var(--text2);font-size:14px;}
+
+/* Resultado */
+.result-box{display:none;}
+.result-match{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:24px;margin-bottom:16px;
+}
+.result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.match-title{font-size:17px;font-weight:800;}
+.match-comp{font-size:13px;color:var(--text2);margin-top:2px;}
+.result-type{background:var(--surface2);color:var(--text2);padding:5px 12px;border-radius:100px;font-size:12px;font-weight:600;}
+
+/* Barras */
+.prob-bars{margin-bottom:20px;}
+.bar-row{margin-bottom:12px;}
+.bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.bar-name{font-size:14px;font-weight:600;}
+.bar-pct{font-size:14px;font-weight:800;}
+.bar-track{height:9px;background:var(--surface2);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.c-home{color:#2979FF;} .c-draw{color:#8BA0B8;} .c-away{color:#FF6B35;}
+.f-home{background:#2979FF;} .f-draw{background:#8BA0B8;} .f-away{background:#FF6B35;}
+.c-sim{color:var(--green);} .c-nao{color:var(--red);}
+.f-sim{background:var(--green);} .f-nao{background:var(--red);}
+.c-over{color:var(--gold);} .c-under{color:#7C6EFF;}
+.f-over{background:var(--gold);} .f-under{background:#7C6EFF;}
+
+/* Métricas */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.metric{background:var(--surface2);border-radius:var(--radius);padding:14px;text-align:center;}
+.metric .mlabel{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.metric .mval{font-size:18px;font-weight:800;}
+
+/* Forças */
+.forca-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:20px;}
+.forca-team{background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center;}
+.forca-name{font-size:12px;color:var(--text2);margin-bottom:4px;}
+.forca-score{font-size:22px;font-weight:900;}
+.forca-bar{height:6px;background:var(--surface3);border-radius:3px;margin-top:8px;overflow:hidden;}
+.forca-fill{height:100%;border-radius:3px;background:var(--green);}
+.forca-vs{font-size:12px;color:var(--text3);text-align:center;}
+
+/* Verdict */
+.verdict-box{
+  border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;
+}
+.verdict-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.verdict-title{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;}
+.valor-badge{padding:5px 14px;border-radius:100px;font-size:12px;font-weight:700;}
+.valor-good{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25);}
+.valor-neutral{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(255,179,0,.25);}
+.valor-bad{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,82,82,.25);}
+.recomendacao{font-size:15px;font-weight:700;margin-bottom:10px;}
+.analise-texto{font-size:14px;color:var(--text2);line-height:1.75;}
+.odd-comparativo{margin-top:14px;background:var(--surface2);border-radius:var(--radius);padding:12px 16px;font-size:13px;}
+.odd-comparativo .linha{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);}
+.odd-comparativo .linha:last-child{border:none;}
+.odd-comparativo .chave{color:var(--text2);}
+.odd-comparativo .valor{font-weight:700;}
+.odd-comparativo .valor.melhor{color:var(--green);}
+.odd-comparativo .valor.pior{color:var(--red);}
+
+.btn-nova{
+  width:100%;padding:12px;border:1px solid var(--border2);border-radius:var(--radius);
+  background:transparent;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:14px;
+}
+.btn-nova:hover{background:var(--surface2);color:var(--text);}
+
+/* ─── ABA HISTÓRICO ─── */
+.hist-empty{text-align:center;padding:48px;color:var(--text3);font-size:14px;}
+.hist-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 20px;margin-bottom:10px;cursor:pointer;transition:all .2s;
+}
+.hist-item:hover{border-color:var(--border2);background:var(--surface2);}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.hist-match{font-size:15px;font-weight:700;}
+.hist-date{font-size:12px;color:var(--text3);}
+.hist-bars{display:flex;gap:6px;align-items:center;}
+.mini-bar{flex:1;height:5px;border-radius:3px;}
+.hist-pcts{display:flex;gap:10px;font-size:12px;}
+.hist-label{color:var(--text2);}
+.hist-label b{color:var(--text);}
+
+/* ─── ABA UPGGRADE ─── */
+.upgrade-hero{text-align:center;padding:40px 20px 32px;}
+.upgrade-hero h2{font-size:26px;font-weight:900;margin-bottom:8px;}
+.upgrade-hero p{color:var(--text2);font-size:15px;}
+.upgrade-items{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+.up-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;}
+.up-item .uicon{font-size:24px;margin-bottom:8px;}
+.up-item h4{font-size:14px;font-weight:700;margin-bottom:4px;}
+.up-item p{font-size:13px;color:var(--text2);}
+.btn-upgrade-big{
+  width:100%;max-width:380px;margin:0 auto;display:block;
+  padding:16px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#080C10;font-size:17px;font-weight:800;cursor:pointer;transition:all .2s;
+}
+.btn-upgrade-big:hover{background:var(--green-dark);transform:translateY(-1px);box-shadow:0 10px 40px rgba(0,230,118,.3);}
+.upgrade-note{text-align:center;margin-top:12px;font-size:12px;color:var(--text3);}
+
+/* Modal Upgrade */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;z-index:200;padding:20px;backdrop-filter:blur(4px);
+}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:36px;width:100%;max-width:440px;text-align:center;}
+.modal-icon{font-size:48px;margin-bottom:12px;}
+.modal h3{font-size:22px;font-weight:800;margin-bottom:8px;}
+.modal p{color:var(--text2);font-size:14px;margin-bottom:24px;line-height:1.7;}
+.modal-feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;text-align:left;}
+.modal-feat{background:var(--surface2);border-radius:var(--radius);padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;}
+.modal-feat .ok{color:var(--green);}
+.btn-modal-upgrade{
+  width:100%;padding:14px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#080C10;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px;transition:all .2s;
+}
+.btn-modal-upgrade:hover{background:var(--green-dark);}
+.btn-modal-close{background:transparent;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:4px;}
+.btn-modal-close:hover{color:var(--text2);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;background:var(--surface);
+  border:1px solid var(--border2);border-radius:var(--radius);
+  padding:13px 18px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:9999;font-size:14px;
+  animation:toastIn .3s ease;max-width:300px;
+}
+@keyframes toastIn{from{transform:translateX(120px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ─── ABA COMBO ─── */
+.combo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.combo-counter{font-size:13px;color:var(--text2);}
+.combo-counter b{color:var(--gold);}
+.jogo-row{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:16px;margin-bottom:10px;position:relative;
+}
+.jogo-num{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+.jogo-fields{display:grid;grid-template-columns:1fr 32px 1fr 140px;gap:8px;align-items:center;}
+.jogo-fields .jvs{text-align:center;font-size:12px;font-weight:700;color:var(--text3);}
+.jogo-fields input,.jogo-fields select{
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:9px 12px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;width:100%;
+}
+.jogo-fields input:focus,.jogo-fields select:focus{outline:none;border-color:var(--green);}
+.btn-rm-jogo{
+  position:absolute;top:12px;right:14px;
+  background:transparent;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px;
+}
+.btn-rm-jogo:hover{background:var(--red-dim);color:var(--red);}
+.combo-actions{display:flex;gap:10px;margin-top:4px;margin-bottom:16px;}
+.btn-add-jogo{
+  flex:1;padding:11px;border:1px dashed var(--border2);border-radius:var(--radius);
+  background:transparent;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.btn-add-jogo:hover{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+.btn-add-jogo:disabled{opacity:.35;cursor:not-allowed;}
+.btn-analisar-combo{
+  flex:2;padding:11px;border:none;border-radius:var(--radius);
+  background:var(--green);color:#080C10;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;
+}
+.btn-analisar-combo:hover{background:var(--green-dark);transform:translateY(-1px);}
+.btn-analisar-combo:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* Resultado combo */
+.combo-result{display:none;}
+.combo-resumo{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:24px;margin-bottom:14px;
+}
+.combo-score{text-align:center;padding:20px 0 16px;}
+.combo-pct-big{font-size:52px;font-weight:900;line-height:1;}
+.combo-pct-label{font-size:14px;color:var(--text2);margin-top:6px;}
+.combo-odds-total{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:16px 0;padding:14px;background:var(--surface2);border-radius:var(--radius);
+}
+.combo-odds-val{font-size:22px;font-weight:900;color:var(--gold);}
+.combo-odds-lbl{font-size:13px;color:var(--text2);}
+.combo-jogos-lista{margin-top:4px;}
+.cjogo-item{
+  background:var(--surface2);border-radius:var(--radius);padding:13px 16px;
+  margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.cjogo-match{font-size:14px;font-weight:700;}
+.cjogo-right{display:flex;align-items:center;gap:10px;}
+.cjogo-pct{font-size:13px;font-weight:700;}
+.cjogo-tip{font-size:12px;color:var(--text2);background:var(--surface);padding:4px 10px;border-radius:100px;}
+.cjogo-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:6px;}
+.cjogo-bar-fill{height:100%;border-radius:2px;background:var(--green);transition:width .8s ease;}
+.combo-alerta{
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.6;
+}
+.alerta-good{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);color:var(--green);}
+.alerta-med{background:var(--gold-dim);border:1px solid rgba(255,179,0,.2);color:var(--gold);}
+.alerta-bad{background:var(--red-dim);border:1px solid rgba(255,82,82,.2);color:var(--red);}
+.combo-analise-txt{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 20px;font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:14px;
+}
+.btn-nova-combo{
+  width:100%;padding:12px;border:1px solid var(--border2);border-radius:var(--radius);
+  background:transparent;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.btn-nova-combo:hover{background:var(--surface2);color:var(--text);}
+
+/* Responsivo */
+@media(max-width:620px){
+  .jogo-fields{grid-template-columns:1fr 1fr;}
+  .jogo-fields .jvs{display:none;}
+  .metrics-grid{grid-template-columns:repeat(2,1fr);}
+  .forca-row{grid-template-columns:1fr;}
+  .forca-vs{display:none;}
+  .row2,.row3,.matchup{grid-template-columns:1fr;}
+  .matchup .vs{display:none;}
+  .upgrade-items{grid-template-columns:1fr;}
+  .modal-feats{grid-template-columns:1fr;}
+  .plans-grid{grid-template-columns:1fr;}
+  .app-header{padding:0 14px;}
+  .app-main{padding:20px 14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landing">
+  <nav class="land-nav">
+    <div class="land-logo">Bet<span>IA</span></div>
+    <div class="nav-btns">
+      <button class="btn-outline" onclick="mostrarAuth('login')">Entrar</button>
+      <button class="btn-green" onclick="mostrarAuth('register')">Começar grátis</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge"><div class="dot"></div> IA treinada em análise esportiva</div>
+    <h1>Analise apostas com <em>inteligência artificial</em></h1>
+    <p>Informe os times, o tipo de aposta e as odds — a IA calcula a probabilidade real de cada resultado e diz se a aposta tem valor.</p>
+    <button class="btn-hero" onclick="mostrarAuth('register')">
+      <span>Analisar agora — é grátis</span> <span>→</span>
+    </button>
+    <div class="hero-sub">3 análises grátis por dia • Sem cartão de crédito</div>
+  </div>
+
+  <div class="features">
+    <div class="feat-card">
+      <div class="feat-icon">🧠</div>
+      <h3>IA avançada</h3>
+      <p>Claude analisa forma dos times, histórico de confrontos e fatores contextuais para calcular probabilidades reais.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Probabilidades visuais</h3>
+      <p>Barras de progresso interativas mostram a chance de vitória, empate ou placar de cada time claramente.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💰</div>
+      <h3>Detector de valor</h3>
+      <p>Compare a probabilidade real com a odd da casa e descubra se a aposta tem valor ou se você está em desvantagem.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📋</div>
+      <h3>Múltiplos mercados</h3>
+      <p>Resultado 1X2, ambas marcam, over/under e handicap asiático — todos os mercados mais populares.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📂</div>
+      <h3>Histórico completo</h3>
+      <p>Todas as suas análises ficam salvas. Revise apostas passadas e acompanhe sua evolução.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <h3>Resultado em segundos</h3>
+      <p>Resposta em menos de 5 segundos. Sem esperar, sem formulários longos, sem complicação.</p>
+    </div>
+  </div>
+
+  <div class="pricing">
+    <h2>Planos simples e honestos</h2>
+    <p class="sub">Comece grátis. Faça upgrade quando quiser.</p>
+    <div class="plans-grid">
+      <div class="plan">
+        <div class="plan-name">Gratuito</div>
+        <div class="plan-price">R$0<span>/mês</span></div>
+        <div class="plan-desc">Para quem quer experimentar</div>
+        <ul class="plan-items">
+          <li><span class="ok">✓</span> 3 análises por dia</li>
+          <li><span class="ok">✓</span> Resultado 1X2</li>
+          <li><span class="ok">✓</span> Histórico de 7 dias</li>
+          <li><span class="no">✗</span> Detector de valor com odds</li>
+          <li><span class="no">✗</span> Ambas marcam / Over-Under</li>
+          <li><span class="no">✗</span> Handicap asiático</li>
+        </ul>
+        <button class="btn-plan free" onclick="mostrarAuth('register')">Criar conta grátis</button>
+      </div>
+      <div class="plan pro">
+        <div class="plan-badge">⭐ MAIS POPULAR</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">R$29<span>,90/mês</span></div>
+        <div class="plan-desc">Para apostadores sérios</div>
+        <ul class="plan-items">
+          <li><span class="ok">✓</span> Análises ilimitadas</li>
+          <li><span class="ok">✓</span> Todos os mercados</li>
+          <li><span class="ok">✓</span> Detector de valor avançado</li>
+          <li><span class="ok">✓</span> Histórico completo</li>
+          <li><span class="ok">✓</span> Comparativo real vs odd</li>
+          <li><span class="ok">✓</span> Suporte prioritário</li>
+        </ul>
+        <button class="btn-plan pro-btn" onclick="mostrarAuth('register')">Assinar Pro — R$29,90</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="authScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,rgba(0,230,118,0.06) 0%,transparent 60%);padding:20px;">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="icon">⚽</span>
+      <h2>BetIA</h2>
+      <p id="authSubtitle">Bem-vindo de volta</p>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div id="loginForm">
+      <div class="form-group"><label>E-mail</label><input type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="email"></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="loginSenha" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-auth" onclick="fazerLogin()">Entrar</button>
+      <div class="auth-switch">Não tem conta? <a onclick="trocarForm('register')">Criar grátis</a></div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group"><label>Nome</label><input type="text" id="regNome" placeholder="Seu nome"></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="regEmail" placeholder="seu@email.com"></div>
+      <div class="form-group"><label>Senha</label><input type="password" id="regSenha" placeholder="Mínimo 6 caracteres"></div>
+      <button class="btn-auth" onclick="fazerCadastro()">Criar conta grátis</button>
+      <div class="auth-switch">Já tem conta? <a onclick="trocarForm('login')">Entrar</a></div>
+    </div>
+    <div style="text-align:center;margin-top:16px;"><a onclick="voltarLanding()" style="color:var(--text3);font-size:13px;cursor:pointer;">← Voltar</a></div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <header class="app-header">
+    <div class="app-logo">Bet<span>IA</span></div>
+    <div class="header-right">
+      <div class="plan-pill" id="planPill"></div>
+      <div class="hdr-user" id="hdrUser"></div>
+      <button class="btn-hdr" onclick="fazerLogout()">Sair</button>
+    </div>
+  </header>
+  <div class="app-main">
+    <div class="tabs">
+      <button class="tab active" onclick="trocarTab('analisar',this)">⚽ Analisar</button>
+      <button class="tab" onclick="trocarTab('combo',this)">🎯 Combo</button>
+      <button class="tab" onclick="trocarTab('historico',this)">📂 Histórico</button>
+      <button class="tab" onclick="trocarTab('upgrade',this)">⭐ Pro</button>
+    </div>
+
+    <!-- ABA ANALISAR -->
+    <div class="tab-panel active" id="tab-analisar">
+      <div class="analy-form">
+        <div class="form-title">⚽ Dados do confronto</div>
+
+        <div class="matchup">
+          <div class="form-group" style="margin:0">
+            <label>Time da casa</label>
+            <input type="text" id="home" placeholder="Ex: Flamengo">
+          </div>
+          <div class="vs">×</div>
+          <div class="form-group" style="margin:0">
+            <label>Time visitante</label>
+            <input type="text" id="away" placeholder="Ex: Palmeiras">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="form-group" style="margin:0">
+            <label>Competição (opcional)</label>
+            <input type="text" id="comp" placeholder="Ex: Brasileirão 2025">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Tipo de aposta</label>
+            <select id="betType" onchange="atualizarOddsLabels()">
+              <option value="resultado">Quem vence o jogo (1X2)</option>
+              <option value="vencedor">Vencedor da partida (sem empate)</option>
+              <option value="dupla_chance">Dupla chance (Ganha ou Empata)</option>
+              <option value="ambas_marcam">Ambas as equipes marcam</option>
+              <option value="over_under">Over / Under 2.5 gols</option>
+              <option value="handicap">Handicap asiático</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="odds-label">Odds da casa de apostas <small style="color:var(--text3)">(opcional — ativa o detector de valor)</small></div>
+        <div class="row3">
+          <div class="form-group" style="margin:0">
+            <label id="odd1Label">Odd — Casa</label>
+            <input type="number" id="odd1" placeholder="2.10" step="0.01" min="1.01">
+          </div>
+          <div class="form-group" style="margin:0" id="oddXGroup">
+            <label id="oddXLabel">Odd — Empate</label>
+            <input type="number" id="oddX" placeholder="3.40" step="0.01" min="1.01">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label id="odd2Label">Odd — Visitante</label>
+            <input type="number" id="odd2" placeholder="3.80" step="0.01" min="1.01">
+          </div>
+        </div>
+
+        <div class="limit-bar" id="limitBar">
+          <div class="used">Análises hoje: <span class="count" id="usedCount">0</span> / 3</div>
+          <a onclick="trocarTab('upgrade',document.querySelectorAll('.tab')[2])">Upgrade para ilimitado →</a>
+        </div>
+
+        <div class="auth-err" id="analyzeErr"></div>
+        <button class="btn-analyze" id="btnAnalyze" onclick="analisar()">Analisar com IA →</button>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-box" id="loadingBox">
+        <span class="spinner">⚙️</span>
+        <p>A IA está analisando o confronto...<br><small>Verificando forma recente, histórico e probabilidades</small></p>
+      </div>
+
+      <!-- Resultado -->
+      <div class="result-box" id="resultBox">
+        <div class="result-match">
+          <div class="result-header">
+            <div>
+              <div class="match-title" id="rMatchTitle"></div>
+              <div class="match-comp" id="rMatchComp"></div>
+            </div>
+            <div class="result-type" id="rBetType"></div>
+          </div>
+
+          <!-- Probabilidades -->
+          <div class="prob-bars" id="probBars"></div>
+
+          <!-- Forças -->
+          <div class="forca-row" id="forcaRow"></div>
+
+          <!-- Métricas -->
+          <div class="metrics-grid" id="metricsGrid"></div>
+
+          <!-- Verdict -->
+          <div class="verdict-box" id="verdictBox"></div>
+
+          <!-- Odd comparativo (se odds informadas) -->
+          <div id="oddComp" style="display:none" class="odd-comparativo"></div>
+
+          <button class="btn-nova" onclick="novaAnalise()">Nova análise</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA COMBO -->
+    <div class="tab-panel" id="tab-combo">
+
+      <!-- Formulário combo -->
+      <div id="comboForm">
+        <div class="analy-form" style="padding-bottom:8px">
+          <div class="combo-header">
+            <div class="form-title" style="margin-bottom:0">🎯 Monte seu Combo</div>
+            <div class="combo-counter">Jogos: <b id="comboCount">2</b> / 10</div>
+          </div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">
+            Adicione de 2 a 10 jogos. A IA calcula a probabilidade matemática do combo inteiro sair e sugere o melhor palpite para cada partida.
+          </p>
+          <div id="jogosContainer"></div>
+          <div class="combo-actions">
+            <button class="btn-add-jogo" id="btnAddJogo" onclick="adicionarJogo()">+ Adicionar jogo</button>
+            <button class="btn-analisar-combo" id="btnAnalisarCombo" onclick="analisarCombo()">Analisar Combo →</button>
+          </div>
+          <div class="auth-err" id="comboErr"></div>
+        </div>
+      </div>
+
+      <!-- Loading combo -->
+      <div class="loading-box" id="comboLoading">
+        <span class="spinner">🎯</span>
+        <p>A IA está calculando o combo...<br><small>Analisando cada jogo e cruzando probabilidades</small></p>
+      </div>
+
+      <!-- Resultado combo -->
+      <div class="combo-result" id="comboResult">
+        <div class="combo-resumo">
+          <div class="combo-score">
+            <div class="combo-pct-big" id="comboPctBig">—</div>
+            <div class="combo-pct-label">probabilidade matemática do combo sair</div>
+          </div>
+          <div class="combo-odds-total">
+            <div class="combo-odds-lbl">Odd combinada estimada:</div>
+            <div class="combo-odds-val" id="comboOddTotal">—</div>
+            <div class="combo-odds-lbl">(multiplicação das odds)</div>
+          </div>
+          <div class="combo-jogos-lista" id="comboJogosLista"></div>
+        </div>
+        <div class="combo-alerta" id="comboAlerta"></div>
+        <div class="combo-analise-txt" id="comboAnaliseTxt"></div>
+        <button class="btn-nova-combo" onclick="novoCombo()">Montar novo combo</button>
+      </div>
+
+    </div>
+
+    <!-- ABA HISTÓRICO -->
+    <div class="tab-panel" id="tab-historico">
+      <div id="historicoLista"></div>
+    </div>
+
+    <!-- ABA UPGRADE -->
+    <div class="tab-panel" id="tab-upgrade">
+      <div class="upgrade-hero">
+        <h2>Desbloqueie o BetIA Pro</h2>
+        <p>Análises ilimitadas, todos os mercados e detector de valor avançado.</p>
+      </div>
+      <div class="upgrade-items">
+        <div class="up-item"><div class="uicon">♾️</div><h4>Ilimitado</h4><p>Sem limite de análises por dia. Use quantas vezes quiser.</p></div>
+        <div class="up-item"><div class="uicon">🎯</div><h4>Todos os mercados</h4><p>Resultado, ambas marcam, over/under e handicap asiático.</p></div>
+        <div class="up-item"><div class="uicon">💰</div><h4>Detector de valor</h4><p>Compara probabilidade real com a odd da casa. Aposta inteligente.</p></div>
+        <div class="up-item"><div class="uicon">📊</div><h4>Histórico completo</h4><p>Todas as análises salvas, sem limitação de tempo.</p></div>
+      </div>
+      <button class="btn-upgrade-big" onclick="upgradePro()">Assinar Pro — R$29,90/mês</button>
+      <div class="upgrade-note">🛡️ 7 dias de garantia · Cancele quando quiser</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Upgrade Bloqueio -->
+<div class="modal-bg" id="modalUpgrade">
+  <div class="modal">
+    <div class="modal-icon">🚀</div>
+    <h3>Limite gratuito atingido</h3>
+    <p>Você usou todas as 3 análises gratuitas de hoje. Faça upgrade para análises ilimitadas.</p>
+    <div class="modal-feats">
+      <div class="modal-feat"><span class="ok">✓</span> Análises ilimitadas</div>
+      <div class="modal-feat"><span class="ok">✓</span> Todos os mercados</div>
+      <div class="modal-feat"><span class="ok">✓</span> Detector de valor</div>
+      <div class="modal-feat"><span class="ok">✓</span> Histórico completo</div>
+    </div>
+    <button class="btn-modal-upgrade" onclick="upgradePro()">Assinar Pro — R$29,90/mês</button>
+    <button class="btn-modal-close" onclick="fecharModal()">Continuar com plano grátis</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONSTANTES E DADOS
+// ═══════════════════════════════════════════
+const CHECKOUT_URL = 'https://SEU-LINK-MONETIZZE.COM'; // ← substituir
+
+const BET_LABELS = {
+  resultado:    ['Vitória casa','Empate','Vitória visitante'],
+  vencedor:     ['Vence '+' casa','Vence visitante','—'],
+  dupla_chance: ['Casa ganha ou empata','Visitante ganha ou empata','Casa ou visitante ganha'],
+  ambas_marcam: ['Ambas marcam','Não marcam','—'],
+  over_under:   ['Over 2.5','Under 2.5','—'],
+  handicap:     ['Casa -1','Empate/nulo','Visitante +1']
+};
+const BET_NAMES = {
+  resultado:'Quem vence o jogo (1X2)',
+  vencedor:'Vencedor da partida',
+  dupla_chance:'Dupla chance (Ganha ou Empata)',
+  ambas_marcam:'Ambas marcam',
+  over_under:'Over/Under 2.5',
+  handicap:'Handicap asiático'
+};
+const BAR_CLASSES = {
+  resultado: [['c-home','f-home'],['c-draw','f-draw'],['c-away','f-away']],
+  vencedor:  [['c-home','f-home'],['c-away','f-away'],['c-draw','f-draw']],
+  dupla_chance: [['c-home','f-home'],['c-away','f-away'],['c-over','f-over']],
+  ambas_marcam: [['c-sim','f-sim'],['c-nao','f-nao'],['c-draw','f-draw']],
+  over_under: [['c-over','f-over'],['c-under','f-under'],['c-draw','f-draw']],
+  handicap: [['c-home','f-home'],['c-draw','f-draw'],['c-away','f-away']]
+};
+
+function D(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}
+function S(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function getUsers(){return D('bia_users',[]);}
+function setUsers(u){S('bia_users',u);}
+function getSession(){return D('bia_sess',null);}
+function getHistorico(){return D('bia_hist',[]);}
+function setHistorico(h){S('bia_hist',h);}
+
+let currentUser = null;
+
+// ═══════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════
+function mostrarAuth(tipo){
+  document.getElementById('landing').style.display='none';
+  const as = document.getElementById('authScreen');
+  as.style.display='flex';
+  trocarForm(tipo);
+}
+function voltarLanding(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('landing').style.display='block';
+}
+function trocarForm(tipo){
+  document.getElementById('loginForm').style.display = tipo==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = tipo==='register'?'block':'none';
+  document.getElementById('authSubtitle').textContent = tipo==='login'?'Bem-vindo de volta':'Crie sua conta gratuita';
+  document.getElementById('authErr').style.display='none';
+}
+function showAuthErr(msg){const e=document.getElementById('authErr');e.textContent=msg;e.style.display='block';}
+
+function fazerLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const senha=document.getElementById('loginSenha').value;
+  if(!email||!senha){showAuthErr('Preencha e-mail e senha.');return;}
+  const users=getUsers();
+  const u=users.find(x=>x.email===email&&x.senha===senha);
+  if(!u){showAuthErr('E-mail ou senha incorretos.');return;}
+  currentUser={...u};
+  S('bia_sess',currentUser);
+  mostrarApp();
+}
+function fazerCadastro(){
+  const nome=document.getElementById('regNome').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const senha=document.getElementById('regSenha').value;
+  if(!nome||!email||senha.length<6){showAuthErr('Preencha todos os campos. Senha mínimo 6 caracteres.');return;}
+  const users=getUsers();
+  if(users.find(x=>x.email===email)){showAuthErr('E-mail já cadastrado. Faça login.');return;}
+  const novo={nome,email,senha,plano:'free',createdAt:new Date().toISOString()};
+  users.push(novo);
+  setUsers(users);
+  currentUser={...novo};
+  S('bia_sess',currentUser);
+  mostrarApp();
+  toast('Conta criada! 3 análises grátis por dia. 🎉');
+}
+function fazerLogout(){
+  currentUser=null;
+  localStorage.removeItem('bia_sess');
+  document.getElementById('app').style.display='none';
+  document.getElementById('landing').style.display='block';
+}
+
+// ═══════════════════════════════════════════
+//  APP
+// ═══════════════════════════════════════════
+function mostrarApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+
+  const isPro = currentUser.plano==='pro';
+  document.getElementById('planPill').className='plan-pill '+(isPro?'pro':'free');
+  document.getElementById('planPill').textContent=isPro?'⭐ Pro':'Grátis';
+  document.getElementById('hdrUser').innerHTML='Olá, <b>'+currentUser.nome.split(' ')[0]+'</b>';
+  document.getElementById('limitBar').style.display=isPro?'none':'flex';
+  atualizarContador();
+}
+
+function atualizarContador(){
+  const hoje=new Date().toDateString();
+  const hist=getHistorico().filter(h=>h.userId===currentUser.email&&new Date(h.createdAt).toDateString()===hoje);
+  const used=hist.length;
+  document.getElementById('usedCount').textContent=used;
+  document.getElementById('btnAnalyze').disabled=(currentUser.plano==='free'&&used>=3);
+}
+
+function trocarTab(nome,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const panel=document.getElementById('tab-'+nome);
+  if(panel)panel.classList.add('active');
+  if(nome==='historico')renderHistorico();
+  if(nome==='combo' && comboJogos.length===0) inicializarCombo();
+}
+
+function atualizarOddsLabels(){
+  const t=document.getElementById('betType').value;
+  const l=BET_LABELS[t];
+  const home=document.getElementById('home').value.trim()||'Casa';
+  const away=document.getElementById('away').value.trim()||'Visitante';
+  if(t==='vencedor'){
+    document.getElementById('odd1Label').textContent='Odd — '+home;
+    document.getElementById('oddXLabel').textContent='Odd — Empate';
+    document.getElementById('odd2Label').textContent='Odd — '+away;
+    document.getElementById('oddXGroup').style.visibility='hidden';
+    document.getElementById('oddX').value='';
+  } else {
+    document.getElementById('odd1Label').textContent='Odd — '+l[0];
+    document.getElementById('oddXLabel').textContent='Odd — '+l[1];
+    document.getElementById('odd2Label').textContent='Odd — '+l[2];
+    document.getElementById('oddXGroup').style.visibility='visible';
+  }
+}
+
+// ═══════════════════════════════════════════
+//  ANALISAR
+// ═══════════════════════════════════════════
+async function analisar(){
+  const home=document.getElementById('home').value.trim();
+  const away=document.getElementById('away').value.trim();
+  const comp=document.getElementById('comp').value.trim();
+  const betType=document.getElementById('betType').value;
+  const odd1=document.getElementById('odd1').value;
+  const oddX=document.getElementById('oddX').value;
+  const odd2=document.getElementById('odd2').value;
+  const errEl=document.getElementById('analyzeErr');
+  errEl.style.display='none';
+
+  if(!home||!away){errEl.textContent='Informe os dois times.';errEl.style.display='block';return;}
+
+  if(currentUser.plano==='free'){
+    const hoje=new Date().toDateString();
+    const hist=getHistorico().filter(h=>h.userId===currentUser.email&&new Date(h.createdAt).toDateString()===hoje);
+    if(hist.length>=3){document.getElementById('modalUpgrade').classList.add('open');return;}
+  }
+
+  const isPro=currentUser.plano==='pro';
+  if((betType==='ambas_marcam'||betType==='over_under'||betType==='handicap'||betType==='dupla_chance'||betType==='vencedor')&&!isPro){
+    document.getElementById('modalUpgrade').classList.add('open');return;
+  }
+
+  document.getElementById('analy-form')?.remove();
+  document.querySelector('.analy-form').style.display='none';
+  document.getElementById('loadingBox').style.display='block';
+  document.getElementById('resultBox').style.display='none';
+
+  // Para vencedor, substituir labels com nomes reais dos times
+  const labelsBase=BET_LABELS[betType];
+  const labels = betType==='vencedor'
+    ? [home, away, '—']
+    : labelsBase;
+
+  const oddsInfo=odd1?`Odds: ${labels[0]}=${odd1}${betType!=='vencedor'?', '+labels[1]+'='+(oddX||'N/A'):''}${odd2?', '+labels[2]+'='+odd2:''}. `:'';
+
+  const instrucaoVencedor = betType==='vencedor'
+    ? `Para "Vencedor da partida" NÃO existe opção empate. pct1=probabilidade de ${home} ganhar, pct2=probabilidade de ${away} ganhar, pctX=0. pct1+pct2 deve somar 100.`
+    : betType==='dupla_chance'
+    ? `Para dupla chance: pct1=probabilidade de Casa ganhar OU empatar (1X), pct2=probabilidade de Visitante ganhar OU empatar (X2), pctX=probabilidade de qualquer time ganhar sem empate (12). Os três devem somar 100.`
+    : '';
+
+  const prompt=`Você é especialista em análise de apostas esportivas. Analise: ${home} vs ${away}${comp?' ('+comp+')':''}.
+Mercado: ${BET_NAMES[betType]}. ${oddsInfo}
+${instrucaoVencedor}
+Responda SOMENTE JSON válido sem backticks:
+{"pct1":<0-100>,"pctX":<0-100>,"pct2":<0-100>,"confianca":"alta|media|baixa","valor":"boa|neutra|ruim","gols_esperados":<decimal>,"forca_casa":<0-10>,"forca_visitante":<0-10>,"recomendacao":"<frase curta>","analise":"<3-4 frases sobre forma,histórico,fatores>"}
+Os pct devem somar 100. Calcule probabilidades reais baseado em conhecimento dos times.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const raw=data.content.map(b=>b.text||'').join('');
+    const j=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    salvarHistorico({home,away,comp,betType,odd1,oddX,odd2,...j});
+    mostrarResultado(home,away,comp,betType,labels,odd1,oddX,odd2,j);
+  }catch(e){
+    document.getElementById('loadingBox').style.display='none';
+    document.querySelector('.analy-form').style.display='block';
+    errEl.textContent='Erro ao conectar com a IA. Verifique sua conexão e tente novamente.';
+    errEl.style.display='block';
+  }
+}
+
+function mostrarResultado(home,away,comp,betType,labels,odd1,oddX,odd2,j){
+  document.getElementById('loadingBox').style.display='none';
+  document.getElementById('resultBox').style.display='block';
+
+  document.getElementById('rMatchTitle').textContent=home+' × '+away;
+  document.getElementById('rMatchComp').textContent=comp||'Futebol';
+  document.getElementById('rBetType').textContent=BET_NAMES[betType];
+
+  // Barras
+  const cls=BAR_CLASSES[betType];
+  const pcts=[j.pct1,j.pctX,j.pct2];
+  let barsHTML='';
+  const numBars = (betType==='ambas_marcam'||betType==='over_under'||betType==='vencedor')?2:3;
+  for(let i=0;i<numBars;i++){
+    barsHTML+=`<div class="bar-row">
+      <div class="bar-top">
+        <span class="bar-name ${cls[i][0]}">${labels[i]}</span>
+        <span class="bar-pct ${cls[i][0]}">${pcts[i]}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${cls[i][1]}" style="width:0%" data-w="${pcts[i]}%"></div></div>
+    </div>`;
+  }
+  document.getElementById('probBars').innerHTML=barsHTML;
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w),50);
+
+  // Forças
+  const fc=parseFloat(j.forca_casa).toFixed(1);
+  const fv=parseFloat(j.forca_visitante).toFixed(1);
+  document.getElementById('forcaRow').innerHTML=`
+    <div class="forca-team">
+      <div class="forca-name">${home}</div>
+      <div class="forca-score" style="color:var(--green)">${fc}</div>
+      <div class="forca-bar"><div class="forca-fill" style="width:${fc*10}%"></div></div>
+    </div>
+    <div class="forca-vs">força</div>
+    <div class="forca-team">
+      <div class="forca-name">${away}</div>
+      <div class="forca-score" style="color:var(--blue)">${fv}</div>
+      <div class="forca-bar"><div class="forca-fill" style="width:${fv*10}%;background:var(--blue)"></div></div>
+    </div>`;
+
+  // Métricas
+  const confColor=j.confianca==='alta'?'var(--green)':j.confianca==='media'?'var(--gold)':'var(--red)';
+  document.getElementById('metricsGrid').innerHTML=`
+    <div class="metric"><div class="mlabel">Gols esperados</div><div class="mval" style="color:var(--gold)">${parseFloat(j.gols_esperados).toFixed(1)}</div></div>
+    <div class="metric"><div class="mlabel">Maior prob.</div><div class="mval" style="color:var(--green)">${Math.max(j.pct1,j.pctX,j.pct2)}%</div></div>
+    <div class="metric"><div class="mlabel">Força média</div><div class="mval">${((parseFloat(j.forca_casa)+parseFloat(j.forca_visitante))/2).toFixed(1)}</div></div>
+    <div class="metric"><div class="mlabel">Confiança</div><div class="mval" style="font-size:14px;color:${confColor};text-transform:capitalize">${j.confianca}</div></div>`;
+
+  // Verdict
+  const valClass=j.valor==='boa'?'valor-good':j.valor==='ruim'?'valor-bad':'valor-neutral';
+  const valText=j.valor==='boa'?'✓ Aposta com valor':j.valor==='ruim'?'✗ Sem valor nas odds':'~ Odds neutras';
+  document.getElementById('verdictBox').innerHTML=`
+    <div class="verdict-top">
+      <div class="verdict-title">Recomendação da IA</div>
+      <div class="valor-badge ${valClass}">${valText}</div>
+    </div>
+    <div class="recomendacao">${j.recomendacao}</div>
+    <div class="analise-texto">${j.analise}</div>`;
+
+  // Odd comparativo
+  const oddComp=document.getElementById('oddComp');
+  if(odd1){
+    const calcOdd=(pct)=>pct>0?(100/pct).toFixed(2):'-';
+    const labels2=BET_LABELS[betType];
+    let linhas=`<div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600;">Comparativo: Probabilidade real vs Odds da casa</div>`;
+    [[j.pct1,odd1,labels2[0]],[j.pctX,oddX,labels2[1]],[j.pct2,odd2,labels2[2]]].forEach(([pct,odd,lbl])=>{
+      if(!odd||lbl==='—')return;
+      const real=parseFloat(calcOdd(pct));
+      const casa=parseFloat(odd);
+      const temValor=real>casa;
+      linhas+=`<div class="linha"><span class="chave">${lbl}</span><span>Justa: ${real} | Casa: ${odd} <span class="valor ${temValor?'melhor':'pior'}">${temValor?'✓ Valor':'✗ Sem valor'}</span></span></div>`;
+    });
+    oddComp.innerHTML=linhas;
+    oddComp.style.display='block';
+  } else {
+    oddComp.style.display='none';
+  }
+
+  atualizarContador();
+}
+
+function novaAnalise(){
+  document.querySelector('.analy-form').style.display='block';
+  document.getElementById('resultBox').style.display='none';
+  document.getElementById('home').value='';
+  document.getElementById('away').value='';
+  document.getElementById('odd1').value='';
+  document.getElementById('oddX').value='';
+  document.getElementById('odd2').value='';
+}
+
+// ═══════════════════════════════════════════
+//  HISTÓRICO
+// ═══════════════════════════════════════════
+function salvarHistorico(dados){
+  const hist=getHistorico();
+  hist.unshift({userId:currentUser.email,...dados,createdAt:new Date().toISOString()});
+  setHistorico(hist.slice(0,200));
+}
+
+function renderHistorico(){
+  const hist=getHistorico().filter(h=>h.userId===currentUser.email);
+  const el=document.getElementById('historicoLista');
+  if(!hist.length){el.innerHTML='<div class="hist-empty">📂 Nenhuma análise ainda.<br>Faça sua primeira análise na aba Analisar.</div>';return;}
+  const cls=BAR_CLASSES;
+  el.innerHTML=hist.slice(0,50).map(h=>{
+    const pcts=[h.pct1,h.pctX,h.pct2];
+    const labels=BET_LABELS[h.betType]||BET_LABELS.resultado;
+    const c=cls[h.betType]||cls.resultado;
+    const data=new Date(h.createdAt).toLocaleDateString('pt-BR');
+    return `<div class="hist-item">
+      <div class="hist-top">
+        <div class="hist-match">${h.home} × ${h.away}</div>
+        <div class="hist-date">${data}</div>
+      </div>
+      <div class="hist-bars">
+        ${pcts.map((p,i)=>`<div class="mini-bar ${c[i][1]}" style="flex:${p}"></div>`).join('')}
+      </div>
+      <div class="hist-pcts" style="margin-top:6px">
+        ${labels.slice(0,2).map((l,i)=>`<div class="hist-label"><b class="${c[i][0]}">${pcts[i]}%</b> ${l}</div>`).join('')}
+        <div class="hist-label" style="color:var(--text3);font-size:11px">${BET_NAMES[h.betType]||''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  UPGRADE / MODAL
+// ═══════════════════════════════════════════
+function upgradePro(){
+  window.open(CHECKOUT_URL,'_blank');
+  fecharModal();
+}
+function fecharModal(){document.getElementById('modalUpgrade').classList.remove('open');}
+
+// ═══════════════════════════════════════════
+//  COMBO
+// ═══════════════════════════════════════════
+let comboJogos = [];
+
+function inicializarCombo(){
+  comboJogos = [];
+  document.getElementById('jogosContainer').innerHTML = '';
+  adicionarJogo();
+  adicionarJogo();
+}
+
+function adicionarJogo(){
+  if(comboJogos.length >= 10) return;
+  const id = Date.now() + Math.random();
+  comboJogos.push(id);
+  const n = comboJogos.length;
+  const div = document.createElement('div');
+  div.className = 'jogo-row';
+  div.id = 'jogo-' + id;
+  div.innerHTML = `
+    <button class="btn-rm-jogo" onclick="removerJogo(${id})" title="Remover">×</button>
+    <div class="jogo-num">Jogo ${n}</div>
+    <div class="jogo-fields">
+      <input type="text" placeholder="Time da casa" id="jh-${id}">
+      <div class="jvs">×</div>
+      <input type="text" placeholder="Time visitante" id="ja-${id}">
+      <select id="jt-${id}">
+        <option value="resultado">Quem vence (1X2)</option>
+        <option value="vencedor">Vencedor (sem empate)</option>
+        <option value="dupla_chance">Dupla chance</option>
+        <option value="ambas_marcam">Ambas marcam</option>
+        <option value="over_under">Over/Under 2.5</option>
+      </select>
+    </div>`;
+  document.getElementById('jogosContainer').appendChild(div);
+  atualizarEstadoCombo();
+}
+
+function removerJogo(id){
+  if(comboJogos.length <= 2){ toast('Mínimo 2 jogos no combo.','error'); return; }
+  comboJogos = comboJogos.filter(x => x !== id);
+  const el = document.getElementById('jogo-' + id);
+  if(el) el.remove();
+  // renumerar
+  document.querySelectorAll('.jogo-num').forEach((el,i) => el.textContent = 'Jogo ' + (i+1));
+  atualizarEstadoCombo();
+}
+
+function atualizarEstadoCombo(){
+  document.getElementById('comboCount').textContent = comboJogos.length;
+  document.getElementById('btnAddJogo').disabled = comboJogos.length >= 10;
+}
+
+async function analisarCombo(){
+  const errEl = document.getElementById('comboErr');
+  errEl.style.display = 'none';
+
+  // Coletar jogos
+  const jogos = [];
+  for(const id of comboJogos){
+    const h = document.getElementById('jh-'+id)?.value.trim();
+    const a = document.getElementById('ja-'+id)?.value.trim();
+    const t = document.getElementById('jt-'+id)?.value;
+    if(!h || !a){ errEl.textContent = 'Preencha os dois times em todos os jogos.'; errEl.style.display='block'; return; }
+    jogos.push({ home:h, away:a, tipo:t });
+  }
+
+  document.getElementById('comboForm').style.display = 'none';
+  document.getElementById('comboLoading').style.display = 'block';
+  document.getElementById('comboResult').style.display = 'none';
+
+  const BET_PT = { resultado:'Quem vence o jogo (1X2)', vencedor:'Vencedor da partida (sem empate)', dupla_chance:'Dupla chance', ambas_marcam:'Ambas marcam', over_under:'Over/Under 2.5' };
+  const jogosTexto = jogos.map((j,i) => `${i+1}. ${j.home} vs ${j.away} — mercado: ${BET_PT[j.tipo]}`).join('\n');
+
+  const prompt = `Você é especialista em análise estatística de apostas esportivas combinadas (combo/múltipla).
+
+Analise estes ${jogos.length} jogos para montar um combo:
+${jogosTexto}
+
+Para cada jogo, calcule:
+- O melhor palpite (resultado mais provável)
+- A probabilidade individual desse palpite ocorrer (0-100)
+- A odd justa estimada desse palpite
+
+Depois calcule matematicamente:
+- Probabilidade combinada do combo inteiro: multiplicação das probabilidades individuais
+- Odd combinada estimada: multiplicação das odds individuais
+- Nível de risco: baixo (>25%), médio (10-25%), alto (<10%)
+- Uma análise geral do combo em 3-4 frases
+
+Responda SOMENTE JSON válido sem backticks:
+{
+  "jogos": [
+    {"home":"<time>","away":"<time>","palpite":"<ex: Vitória casa | Empate | Ambas marcam | Over 2.5>","prob":<0-100>,"odd_justa":<decimal>,"justificativa":"<1 frase>"},
+    ...
+  ],
+  "prob_combo": <0-100, multiplicação das probs>,
+  "odd_combo": <decimal, multiplicação das odds>,
+  "risco": "baixo|medio|alto",
+  "analise": "<3-4 frases sobre o combo, riscos e oportunidade>",
+  "recomendacao": "<frase direta: apostar ou não, e por quê>"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:2000, messages:[{role:'user',content:prompt}] })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b => b.text||'').join('');
+    const j = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    mostrarResultadoCombo(j);
+  } catch(e) {
+    document.getElementById('comboLoading').style.display = 'none';
+    document.getElementById('comboForm').style.display = 'block';
+    errEl.textContent = 'Erro ao conectar com a IA. Tente novamente.';
+    errEl.style.display = 'block';
+  }
+}
+
+function mostrarResultadoCombo(j){
+  document.getElementById('comboLoading').style.display = 'none';
+  document.getElementById('comboResult').style.display = 'block';
+
+  const pct = Math.min(Math.round(j.prob_combo), 99);
+  const odd = parseFloat(j.odd_combo).toFixed(2);
+
+  // Cor da probabilidade
+  const pctColor = pct >= 25 ? 'var(--green)' : pct >= 10 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('comboPctBig').textContent = pct + '%';
+  document.getElementById('comboPctBig').style.color = pctColor;
+  document.getElementById('comboOddTotal').textContent = odd + 'x';
+
+  // Lista de jogos
+  const barColor = pct => pct >= 60 ? 'var(--green)' : pct >= 40 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('comboJogosLista').innerHTML = j.jogos.map((jogo,i) => `
+    <div class="cjogo-item">
+      <div style="flex:1">
+        <div class="cjogo-match">${jogo.home} × ${jogo.away}</div>
+        <div class="cjogo-bar"><div class="cjogo-bar-fill" style="width:0%;background:${barColor(jogo.prob)}" data-w="${jogo.prob}%"></div></div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px">${jogo.justificativa}</div>
+      </div>
+      <div class="cjogo-right">
+        <div class="cjogo-pct" style="color:${barColor(jogo.prob)}">${jogo.prob}%</div>
+        <div class="cjogo-tip">${jogo.palpite}</div>
+        <div style="font-size:12px;color:var(--gold);font-weight:700">@${parseFloat(jogo.odd_justa).toFixed(2)}</div>
+      </div>
+    </div>`).join('');
+  setTimeout(()=>document.querySelectorAll('.cjogo-bar-fill').forEach(b=>b.style.width=b.dataset.w),60);
+
+  // Alerta de risco
+  const alertaEl = document.getElementById('comboAlerta');
+  if(j.risco === 'baixo'){
+    alertaEl.className = 'combo-alerta alerta-good';
+    alertaEl.innerHTML = `✅ <b>Risco baixo (${pct}% de chance)</b> — ${j.recomendacao}`;
+  } else if(j.risco === 'medio'){
+    alertaEl.className = 'combo-alerta alerta-med';
+    alertaEl.innerHTML = `⚠️ <b>Risco médio (${pct}% de chance)</b> — ${j.recomendacao}`;
+  } else {
+    alertaEl.className = 'combo-alerta alerta-bad';
+    alertaEl.innerHTML = `🔴 <b>Risco alto (${pct}% de chance)</b> — ${j.recomendacao}`;
+  }
+
+  document.getElementById('comboAnaliseTxt').innerHTML =
+    `<div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;font-weight:700">Análise da IA</div>` + j.analise;
+}
+
+function novoCombo(){
+  document.getElementById('comboResult').style.display = 'none';
+  document.getElementById('comboForm').style.display = 'block';
+  inicializarCombo();
+}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+function toast(msg,tipo='success'){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<span>${tipo==='success'?'✅':tipo==='error'?'❌':'ℹ️'}</span> ${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';},2800);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+(function init(){
+  ['loginEmail','loginSenha'].forEach(id=>document.getElementById(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')fazerLogin();}));
+  const sess=getSession();
+  if(sess){currentUser={...sess};mostrarApp();}
+})();
+</script>
+</body>
+</html>
